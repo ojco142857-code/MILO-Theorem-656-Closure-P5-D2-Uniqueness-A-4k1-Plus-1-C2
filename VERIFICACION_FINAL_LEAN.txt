@@ -1,0 +1,39 @@
+TEOREMA #656 DE MILO — VERIFICACIÓN FINAL EN LEAN 4.36.0 + MATHLIB
+===================================================================
+
+Fecha (Honda, Tolima): 2026-12-29
+Autor: Guillermo Antonio Rojas Avilés (MILO — https://cuadradosmagicos3x3.com/)
+Carpeta: 144_Teorema_656_Cierre_P5_D2_Unicidad_A_C2
+Identificador formal: CuadradosMagicos3x3.Nivel3.cierre_p5_d2_y_unicidad_a_c2
+Fuente original: FORMAL_N3/AuditoriaSeccion8_20.lean (Sección 8.20, L28–L727)
+
+1. COMPILACIÓN LEAN 4.36.0 + MATHLIB (EN SERIE: LEAN_NUM_THREADS=1, -j 1)
+-------------------------------------------------------------------------
+- Archivo 1: Teorema656CierreP5D2.lean -> EXIT_CODE_1 = 0
+- Archivo 2: Teorema656CierreP5D2Verificado.lean -> EXIT_CODE_2 = 0
+- Procesos Lean activos tras finalizar: LEAN_ACTIVOS = 0
+- Errores: 0 | Advertencias: 0 | sorry: 0 | sorryAx: 0 | native_decide: 0
+
+2. DECLARACIONES CERTIFICADAS Y AXIOMAS (#print axioms)
+-------------------------------------------------------
+- CuadradosMagicos3x3.Nivel3.cierre_p5_d2_y_unicidad_a_c2
+  Axiomas: [propext, Classical.choice, Quot.sound]
+- MILO.Teorema656Verificado.motor1_tabla_cinco_tramos_y_margen_exacto_656
+  Axiomas: [propext, Classical.choice, Quot.sound]
+- MILO.Teorema656Verificado.motor2_identidad_pesos_2d_y_convexidad_cuadratica_656
+  Axiomas: [propext, Classical.choice, Quot.sound]
+- MILO.Teorema656Verificado.motor3_puente_exponente_p5_y_colapso_h_mayor_1_656
+  Axiomas: [propext, Quot.sound]
+- MILO.Teorema656Verificado.motor4_necesidad_hipotesis_y_testigos_borde_656
+  Axiomas: [propext, Classical.choice, Quot.sound]
+- MILO.Teorema656Verificado.teorema_maestro_656
+  Axiomas: [propext, Classical.choice, Quot.sound]
+
+3. VERIFICACIÓN INDEPENDIENTE EN PYTHON/SYMPY Y COMPILACIÓN PDF (MIKTEX)
+------------------------------------------------------------------------
+- Python/SymPy exacto (5 tramos, D_num, C_n/C_d, identidad pesos 2D y testigos de borde): SYMPY_ALL_OK
+- MiKTeX vía PRUEBAS/compilar_pdfs_teorema.py: ALL_OK=True (Artículo: 4 págs., Demostración Completa: 5 págs., undef=0, overfull=0, pagebreaks=0, floats=0, md_bold=0)
+
+4. DELIMITACIÓN HONESTA DEL ALCANCE
+-----------------------------------
+Cierra incondicionalmente la rama (p = 5, d = 2) para todo k1 >= 1 y z >= 1, demuestra a = 4*k1 + 1 y colapsa 5*k1 <= a (h > 1) a (k1 = 1, a = 5) en el sector c = 2 (G^2 < P). No cierra por sí solo los cuatro pares restantes de k1 = 1, el cierre global de N3 ni el problema 9/9 con omega(E) >= 4.

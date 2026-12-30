@@ -1,0 +1,19 @@
+LEAN_VERSION: Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+EXIT_CODE_1: 0
+EXIT_CODE_2: 0
+LEAN_ACTIVOS: 0
+0
+--- SALIDA Teorema656CierreP5D2.lean ---
+'CuadradosMagicos3x3.Nivel3.cierre_p5_d2_y_unicidad_a_c2' depends on axioms: [propext, Classical.choice, Quot.sound]
+--- SALIDA Teorema656CierreP5D2Verificado.lean ---
+'MILO.Teorema656Verificado.motor1_tabla_cinco_tramos_y_margen_exacto_656' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MILO.Teorema656Verificado.motor2_identidad_pesos_2d_y_convexidad_cuadratica_656' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MILO.Teorema656Verificado.motor3_puente_exponente_p5_y_colapso_h_mayor_1_656' depends on axioms: [propext, Quot.sound]
+'MILO.Teorema656Verificado.motor4_necesidad_hipotesis_y_testigos_borde_656' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MILO.Teorema656Verificado.teorema_maestro_656' depends on axioms: [propext, Classical.choice, Quot.sound]

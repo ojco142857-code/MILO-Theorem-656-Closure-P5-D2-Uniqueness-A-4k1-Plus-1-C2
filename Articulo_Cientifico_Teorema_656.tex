@@ -1,0 +1,179 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\newcommand{\tablacaption}[1]{\par\medskip\noindent\textbf{#1}\par\smallskip}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Cierre incondicional de la rama $(p = 5, d = 2)$, unicidad $a = 4k_1 + 1$ y colapso de $h > 1$ en el sector $c = 2$ de $N_3$}\\[6pt]
+{\large Teorema \#656 del Índice Maestro de MILO (\path{cierre_p5_d2_y_unicidad_a_c2})}\\[8pt]
+{\normalsize Guillermo Antonio Rojas Avilés}\\
+{\small MILO, Honda, Tolima, Colombia — \url{https://cuadradosmagicos3x3.com/}}\\
+{\small 29 de diciembre de 2026}
+\end{center}
+
+\begin{abstract}
+En el estudio diofántico del cuadrado mágico $3 \times 3$ de nueve cuadrados perfectos estrictamente positivos en el nivel $N_3$ ($\omega(E) = 3$, sector $c = 2$ con soporte $\{q\}$ y $G^2 < P$), la reducción previa restringía el exponente de $P = p^{2a}$ frente a $F = p^{2k_1}$ ($k_1 \ge 1$) a dos posibilidades: la relación rígida $a = 4k_1 + 1$ o el caso excepcional $(p = 5, d = 2)$, es decir, $a = 4k_1 + 2$. El Teorema~\#656 de MILO (\path{cierre_p5_d2_y_unicidad_a_c2}) cierra incondicionalmente la rama $(p = 5, d = 2)$ para todo $k_1 \ge 1$ y todo $z \ge 1$, establece la unicidad absoluta $a = 4k_1 + 1$, y deduce que la condición de multiplicidad $5 k_1 \le a$ ($h > 1$) colapsa al único punto $(k_1, a) = (1, 5)$. La demostración combina la exclusión de $N_* = 1$, la cota base $225$ en $G \le 20 F^2$, y una partición espectral en cuatro tramos de $(20, 25)$ mediante convexidad cuadrática, una cota entera por autovalor $c = c_n/c_d$ y pesos 2D $(8, 9)$. El teorema y cuatro motores estructurales adicionales están formalmente certificados en Lean~4.36.0 + Mathlib (\path{0 sorry}, axiomas estándar) y verificados independientemente en Python/SymPy exacto.
+\end{abstract}
+
+\noindent\textbf{Palabras clave:} cuadrado mágico de cuadrados $3 \times 3$, nivel $N_3$, sector $c = 2$, cota espectral por autovalor, convexidad cuadrática, Lean~4, Mathlib.
+
+\section{Introducción y alcance del resultado}
+
+El problema abierto del cuadrado mágico $3 \times 3$ de nueve cuadrados perfectos estrictamente positivos ($+z^2 > 0$, $z \in \mathbb{Z}_{>0}$, nueve entradas distintas y primitivas con las ocho sumas mágicas iguales a $3E$) cuenta con referencias clásicas y recientes en Bremner~\cite{Bremner1999}, Cain~\cite{Cain2019}, Rome--Yamagishi~\cite{RomeYamagishi2024} y Auel--Singer~\cite{AuelSinger2025}. En el programa MILO, los niveles $N_1$ ($\omega(E) = 1$) y $N_2$ ($\omega(E) = 2$) están cerrados, y la investigación de imposibilidad en el nivel $N_3$ ($\omega(E) = 3$) descompone el problema según el número de primos de $E$ presentes en la estructura central.
+
+En el sector $c = 2$ con soporte $\{q\}$ y $G^2 < P$, la Sección~8.20 (\path{FORMAL_N3/AuditoriaSeccion8_20.lean}~\cite{MILOFormal656}) trabaja con la arquitectura unificada entera dada por $F = p^{2k_1}$ ($k_1 \ge 1$), $P = p^{2a}$, $F \cdot PF = P$, $G = \Gamma^2$ ($\Gamma > 0$), $u_t^2 + (Fz)^2 = \Gamma^2$ ($u_t \neq 0$, $z > 0$), $R^2 + I^2 = P^2$ ($R \neq 0$), signos $\gamma^2 = s_d^2 = 1$, $N_* \ge 1$ con $N_* \equiv 1 \pmod 4$, y las relaciones acopladas:
+\begin{align*}
+N_* = 1 &\Longrightarrow P < 405 F^4, \\
+P^2 N_* &< 225 F^2 G^3, \\
+\bigl(u_t(u_t^2 - 3 F^2 z^2)\bigr)^2 + \bigl(\gamma F z (3 u_t^2 - F^2 z^2) + 4 s_d M z\bigr)^2 &= PF^2 N_*, \\
+A = R u_t + \gamma I F z, \qquad B &= \gamma I u_t - R F z, \\
+w_Z^2 = 4 z^2 I^2 A^2 + PF^2 (A u_t + B F z)^2, \qquad (PF^2 M - 2 s_d z I A)^2 &= w_Z^2.
+\end{align*}
+
+\medskip
+\noindent\textbf{Teorema~\#656 de MILO (\path{cierre_p5_d2_y_unicidad_a_c2}).}
+\emph{Bajo las hipótesis anteriores de la arquitectura unificada de $c = 2$ con $G^2 < P$, si se cumple la disyunción $a = 4k_1 + 1 \lor (p = 5 \land a = 4k_1 + 2)$, entonces:}
+\begin{enumerate}
+\item $\neg(p = 5 \land a = 4k_1 + 2)$ \emph{(cierre incondicional de $(p = 5, d = 2)$ para todo $k_1 \ge 1$ y todo $z \ge 1$);}
+\item $a = 4k_1 + 1$ \emph{(unicidad absoluta del exponente);}
+\item $5 k_1 \le a \Longrightarrow k_1 = 1 \land a = 5$ \emph{(colapso completo del régimen $h > 1$).}
+\end{enumerate}
+
+\medskip
+\noindent\textbf{Delimitación honesta del alcance.}
+El Teorema~\#656 cierra de manera incondicional la rama excepcional $(p = 5, d = 2)$ para todo $k_1 \ge 1$ y $z \ge 1$, fija unívocamente $a = 4k_1 + 1$, y colapsa el régimen de multiplicidad $h > 1$ al único punto $(k_1, a) = (1, 5)$ dentro del sector $c = 2$ con $G^2 < P$. No cierra por sí solo los cuatro pares restantes de $k_1 = 1$ (tratados en el teorema siguiente de la Sección~8.20), ni las demás ramas de $N_3$, ni el ensamblaje global de $N_3$, ni el problema general $9/9$ con $\omega(E) \ge 4$.
+
+\section{Reducción diofántica y piso $1\,953\,125 F^8$ en $(p = 5, d = 2)$}
+
+Supóngase por contradicción que $p = 5$ y $a = 4k_1 + 2$. Entonces $F = 5^{2k_1} > 0$ y el exponente de $P$ satisface $2(4k_1 + 2) = 4 + 4(2k_1)$, de donde resulta la identidad exacta (certificada también en el Motor~3):
+\[
+P = 5^4 \cdot (5^{2k_1})^4 = 625 F^4.
+\]
+De aquí se derivan tres consecuencias inmediatas sin ninguna búsqueda finita:
+\begin{itemize}
+\item \textbf{Exclusión de $N_* = 1$ y piso $N_* \ge 5$:} si $N_* = 1$, la hipótesis \path{hN1_405} daría $625 F^4 = P < 405 F^4$, imposible pues $F^4 > 0$. Como $N_* \ge 1$ y $N_* \equiv 1 \pmod 4$, necesariamente $N_* \ge 5$, y por tanto
+\[
+P^2 N_* \ge 5 P^2 = 5 \cdot 625^2 F^8 = 1\,953\,125 F^8.
+\]
+\item \textbf{Techo geométrico $G < 25 F^2$:} de $G^2 < P = 625 F^4 = (25 F^2)^2$ y $G > 0$ se sigue $G < 25 F^2$.
+\item \textbf{Techo uniforme $z \le 4$:} como $u_t \neq 0$, $(Fz)^2 < u_t^2 + (Fz)^2 = \Gamma^2 = G < 25 F^2$, luego $z < 5$, es decir, $z \le 4$ para todo $k_1 \ge 1$.
+\end{itemize}
+
+En el \textbf{Tramo~1} ($G \le 20 F^2$), la cota base $P^2 N_* < 225 F^2 G^3$ basta por sí sola:
+\[
+1\,953\,125 F^8 \le P^2 N_* < 225 F^2 (20 F^2)^3 = 1\,800\,000 F^8,
+\]
+contradicción inmediata con brecha $153\,125 F^8$. Sin embargo, en $G = 21 F^2$ la cota base da $225 \cdot 21^3 = 2\,083\,725 > 1\,953\,125$, por lo que resulta indispensable refinar la constante $225$ sobre el intervalo abierto $(20 F^2, 25 F^2)$.
+
+\section{Arquitectura espectral entera, pesos 2D $(8, 9)$ y cierre en cinco tramos}
+
+El núcleo analítico-algebraico de la Sección~8.20 es la cota paramétrica entera \path{cota_U0_V0_parametrica_c2}. Dado un tramo $l F^2 < G \le u F^2$ dentro de $(20 F^2, 25 F^2)$, como $z \le 4$, cualquier razón racional $\rho = \mathrm{num}/\mathrm{den} \in (0, 1)$ que satisfaga $16\,\mathrm{den}^2 \le l\,\mathrm{num}^2$ implica automáticamente
+\[
+\mathrm{den}\cdot(Fz) < \mathrm{num}\cdot\Gamma.
+\]
+Descomponiendo $PF^2 V_0 = W_{1y} + W_2$ con $W_{1x} = PF^2 c_3$, $W_{1y} = PF^2 \gamma s_3 + 8 z^2 I A$ y $|W_2| = 4 z w_Z$, la prueba opera en tres pasos exactos:
+\begin{enumerate}
+\item \textbf{Convexidad cuadrática sobre $W_1$:} escribiendo $t = 2\gamma I A$, la desigualdad de Cauchy--Schwarz confina $t \in [L_2, U_2]$ con $L_2 = -P^2(\Gamma - Fz)$ y $U_2 = P^2(\Gamma + Fz)$, y expresa $F^4(W_{1x}^2 + W_{1y}^2)$ como una cuadrática convexa en $t$ con coeficiente líder $16 (Fz)^4 > 0$. Por la identidad de convexidad del Motor~2, basta acotar los dos extremos $f(U_2)$ y $f(L_2)$ por $M_1 P^4 \Gamma^6$, lo cual se certifica algebraicamente mediante polinomios en $q_z = Fz > 0$ y $w = \mathrm{num}\cdot\Gamma - \mathrm{den}\cdot q_z > 0$ con coeficientes estrictamente positivos.
+\item \textbf{Cota de autovalor $c = c_n / c_d$ sobre $W_2$:} bajo $2 c_d \le c_n$ y discriminante $D_{\mathrm{num}} = c_n^2 \mathrm{den}^4 - c_n c_d \mathrm{den}^2(\mathrm{den}^2 + 4\mathrm{num}^2) + 4 c_d^2 \mathrm{num}^4 \ge 0$, completar cuadrados en $A$ y $B$ produce la cota exacta
+\[
+\mathrm{den}^2 c_d F^4 (4 z w_Z)^2 < 16\,\mathrm{num}^2 c_n P^4 \Gamma^6.
+\]
+\item \textbf{Combinación 2D con pesos $(8, 9)$ (Motor~2):} la identidad entera exacta
+\[
+72\bigl(w_x^2 + (w_y + w_2)^2\bigr) + (9 w_y - 8 w_2)^2 + 81 w_x^2 = 153(w_x^2 + w_y^2) + 136 w_2^2
+\]
+combina ambas cotas en $C_d (U_0^2 + V_0^2) < C_n \Gamma^6$ con $C_d = 72\,\mathrm{den}^2 c_d$ y $C_n = 153 M_1 \mathrm{den}^2 c_d + 2\,176\,\mathrm{num}^2 c_n$. Multiplicando por $F^2$ y usando $F^2 PF^2 = P^2$, la desigualdad aritmética $C_n u^3 < 1\,953\,125\,C_d$ cierra el tramo completo.
+\end{enumerate}
+
+La Tabla~1 reúne los parámetros enteros exactos y la caída progresiva de la constante efectiva $C_n / C_d$ desde $225$ hasta $122{,}7231$, cerrando todos los valores de $G / F^2 \in (0, 25)$.
+
+\begin{center}
+\tablacaption{Tabla 1: Partición exacta en cinco tramos de $0 < G / F^2 < 25$ (Motor 1 y SymPy).}
+{\small
+\begin{tabular}{ccccccc}
+\hline
+Tramo & Rango $G / F^2$ & $\rho = \mathrm{num}/\mathrm{den}$ & $c = c_n/c_d$ & $M_1$ & $D_{\mathrm{num}}$ & $C_n / C_d$ \\
+\hline
+1 & $(0, 20]$ & cota base & --- & --- & --- & $225{,}0000$ \\
+2 & $(20, 22]$ & $9/10$ & $7/2$ & $37$ & $1\,376$ & $164{,}3050$ \\
+3 & $(22, 23]$ & $6/7$ & $10/3$ & $32$ & $3\,046$ & $142{,}0136$ \\
+4 & $(23, 24]$ & $11/13$ & $13/4$ & $31$ & $25\,269$ & $136{,}1998$ \\
+5 & $(24, 25)$ & $9/11$ & $25/8$ & $28$ & $61\,241$ & $122{,}7231$ \\
+\hline
+\end{tabular}
+}
+\end{center}
+
+\section{Motores estructurales, necesidad de hipótesis y colapso de $h > 1$}
+
+Una vez cerrada la rama $(p = 5, d = 2)$, la disyunción inicial fuerza $a = 4k_1 + 1$ de manera incondicional. Si además se está en el régimen de multiplicidad $h > 1$ (que implica $5 k_1 \le a$), la desigualdad $5 k_1 \le 4 k_1 + 1$ da $k_1 \le 1$; combinada con $k_1 \ge 1$ se obtiene la unicidad $k_1 = 1$ y $a = 5$. El Motor~3 certifica además que para todo $k_1 \ge 2$ se cumple estrictamente $4k_1 + 1 < 5k_1$.
+
+El Motor~4 establece la necesidad estricta de las piezas críticas del teorema mediante tres testigos enteros exactos:
+\begin{itemize}
+\item \textbf{Necesidad de excluir $N_* = 1$ (\path{hN1_405}):} si $N_* = 1$ fuera admisible, entonces $P^2 N_* = 625^2 F^8 = 390\,625 F^8 < 494\,325 F^8 = 225 F^2 (13 F^2)^3$, por lo que la cota $225$ no daría contradicción ya desde $G = 13 F^2$.
+\item \textbf{Necesidad de la partición espectral (Tramos 2--5):} en $G = 21 F^2$, $225 \cdot 21^3 = 2\,083\,725 > 1\,953\,125$, de modo que la cota base $225$ no puede cerrar el intervalo $(20 F^2, 25 F^2)$.
+\item \textbf{Necesidad de $k_1 \ge 1$:} en $k_1 = 0$, $a = 4 \cdot 0 + 1 = 1$ satisface $5 \cdot 0 \le 1$ pero $k_1 \neq 1$.
+\end{itemize}
+
+\section{Verificación formal en Lean 4.36.0 + Mathlib}
+
+El paquete autocontenido compila en serie (\path{LEAN_NUM_THREADS=1}, \path{-j 1}, \path{LEAN_ACTIVOS: 0}) en Lean~4.36.0 + Mathlib con \path{EXIT_CODE_1 = 0} y \path{EXIT_CODE_2 = 0}, \path{0 sorry}, \path{0 sorryAx}, sin \path{native_decide} y únicamente sobre axiomas estándar.
+
+\begin{center}
+\tablacaption{Tabla 2: Correspondencia formal en Lean 4.36.0 + Mathlib y axiomas certificados.}
+{\small
+\begin{tabular}{p{5.5cm}p{5.7cm}p{3.3cm}}
+\hline
+Declaración Lean~4 & Contenido matemático & Axiomas (\path{#print axioms}) \\
+\hline
+\path{cierre_p5_d2_y_unicidad_a_c2} & Teorema~\#656: cierre $(p=5, d=2)$, unicidad $a = 4k_1+1$ y $5k_1 \le a \Rightarrow (1,5)$. & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{motor1_tabla_cinco_tramos_y_margen_exacto_656} & Motor~1: cotas de razón, $D_{\mathrm{num}} \ge 0$ y cierres de los 5 tramos. & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{motor2_identidad_pesos_2d_y_convexidad_cuadratica_656} & Motor~2: identidad pesos $(8, 9)$ y convexidad cuadrática. & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{motor3_puente_exponente_p5_y_colapso_h_mayor_1_656} & Motor~3: $P = 625 F^4$, $5P^2 = 1\,953\,125 F^8$ y $a < 5k_1$ ($k_1 \ge 2$). & \path{propext}, \path{Quot.sound} \\
+\path{motor4_necesidad_hipotesis_y_testigos_borde_656} & Motor~4: testigos exactos de necesidad de hipótesis. & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{teorema_maestro_656} & Conjunción certificada del Teorema~\#656 y sus 4 motores. & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\hline
+\end{tabular}
+}
+\end{center}
+
+Todos los márgenes, discriminantes, razones $C_n/C_d$, identidades polinómicas y testigos de borde fueron verificados de forma independiente en Python/SymPy exacto (\path{SYMPY_ALL_OK}).
+
+\begin{thebibliography}{9}
+\bibitem{Bremner1999}
+A.~Bremner, \emph{On squares of squares}, Acta Arithmetica \textbf{88} (1999), 289--297.
+
+\bibitem{Cain2019}
+J.~Cain, \emph{A survey of the magic square of squares problem}, prepublicación técnica, 2019.
+
+\bibitem{RomeYamagishi2024}
+N.~Rome y S.~Yamagishi, \emph{On the $3\times 3$ magic square of squares}, prepublicación arXiv, 2024.
+
+\bibitem{AuelSinger2025}
+A.~Auel y M.~Singer, \emph{Geometry of magic squares of squares}, prepublicación arXiv, 2025.
+
+\bibitem{MILOFormal656}
+G.~A.~Rojas Avilés (MILO), \path{FORMAL_N3/AuditoriaSeccion8_20.lean}, Sección~8.20, líneas~28--727, 2026.
+
+\bibitem{MILODemo656}
+G.~A.~Rojas Avilés (MILO), \emph{Demostración completa del Teorema \#656 de MILO}, documento adjunto \path{Demostracion_Completa_Teorema_656.pdf}, Honda, Tolima, 2026.
+\end{thebibliography}
+
+\end{document}
